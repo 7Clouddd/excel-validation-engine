@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Motor de Validación Excel</title>
+</head>
+<body>
+<main>
+    <h1>Motor de Validación de Archivos Excel</h1>
+    <p>
+        Valida archivos XLS y XLSX antes de importar información a sistemas empresariales.
+    </p>
+    <h2>Cargar archivo</h2>
+    <form>
+        <label for="archivo">Selecciona un archivo Excel:</label>
+
+        <input id="archivo" name="archivo" type="file" accept=".xls,.xlsx">
+
+        <button type="button">
+            Validar archivo
+        </button>
+    </form>
+</main>
+
+</body>
+</html>
