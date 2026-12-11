@@ -3,6 +3,9 @@ package cl.portafolio.excelvalidation.service;
 import cl.portafolio.excelvalidation.model.ErrorValidacion;
 import cl.portafolio.excelvalidation.model.response.ValidarExcelResponse;
 import cl.portafolio.excelvalidation.model.response.codes.ValidarExcelResponseCodes;
+import cl.portafolio.excelvalidation.validation.CorreoValidator;
+import cl.portafolio.excelvalidation.validation.MontoValidator;
+import cl.portafolio.excelvalidation.validation.RutValidator;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -79,27 +82,43 @@ public class ExcelValidationService {
         response.setTotalValidos(totalRegistros - totalInvalidos);
     }
     /**
-     * Comprueba que las celdas de una fila contengan información.
+     * Valida los campos obligatorios y las reglas asociadas a cada columna.
      *
-     * @return true cuando la fila contiene al menos un campo vacío
+     * @return true cuando el registro contiene al menos un error
      */
     private boolean validarCamposObligatorios(Row fila, Row encabezados, DataFormatter formatter, ValidarExcelResponse response) {
         boolean registroInvalido = false;
         for (int numeroColumna = 0;
              numeroColumna < encabezados.getLastCellNum();
              numeroColumna++) {
+            String nombreColumna = formatter.formatCellValue(encabezados.getCell(numeroColumna)).trim();
+            String valor = formatter.formatCellValue(fila.getCell(numeroColumna)).trim();
 
-            String nombreColumna = formatter.formatCellValue(
-                    encabezados.getCell(numeroColumna)
-            );
-            String valor = formatter.formatCellValue(
-                    fila.getCell(numeroColumna)
-            );
-            if (valor.trim().isEmpty()) {
-                if (nombreColumna.trim().isEmpty()) {
+            if (valor.isEmpty()) {
+                if (nombreColumna.isEmpty()) {
                     nombreColumna = "Columna " + (numeroColumna + 1);
                 }
                 ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El campo es obligatorio");
+                response.getErrores().add(error);
+                registroInvalido = true;
+
+            } else if ("RUT".equalsIgnoreCase(nombreColumna)
+                    && !RutValidator.esValido(valor)) {
+
+                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El RUT ingresado no es válido");
+                response.getErrores().add(error);
+                registroInvalido = true;
+
+            } else if ("CORREO".equalsIgnoreCase(nombreColumna)
+                    && !CorreoValidator.esValido(valor)) {
+
+                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El correo ingresado no tiene un formato válido");
+                response.getErrores().add(error);
+                registroInvalido = true;
+
+            } else if ("MONTO".equalsIgnoreCase(nombreColumna)
+                    && !MontoValidator.esValido(valor)) {
+                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El monto debe ser numérico y no puede ser negativo");
                 response.getErrores().add(error);
                 registroInvalido = true;
             }
