@@ -30,20 +30,19 @@ public class ExcelValidationController {
      * trxId identificador de la transaccion
      * @return resultado del proceso
      */
-    @PostMapping(
-            value = "/validar",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-            produces = MediaType.APPLICATION_JSON_VALUE
-    )
+    @PostMapping(value = "/validar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ValidarExcelResponse> validarExcel(
             @RequestParam("archivo") MultipartFile archivo,
-            @RequestParam(required = false) UUID trxId) {
+            @RequestParam(required = false) UUID trxId,
+            @RequestParam(name = "vistaPrevia", defaultValue = "false") boolean vistaPrevia,
+            @RequestParam(name = "reglas", required = false) String reglas) {
 
         if (trxId == null) {
             trxId = UUID.randomUUID();
         }
 
-        ValidarExcelResponse response = excelDomainService.validarExcel(archivo, trxId);
+        ValidarExcelResponse response =
+                excelDomainService.validarExcel(archivo, trxId, vistaPrevia, reglas);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

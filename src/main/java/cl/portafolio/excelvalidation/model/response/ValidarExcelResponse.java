@@ -22,6 +22,8 @@ public class ValidarExcelResponse extends ServiceResponse<ValidarExcelResponseCo
     private int totalInvalidos;
     private List<ErrorValidacion> errores = new ArrayList<>();
 
+    private List<String> columnas = new ArrayList<>();
+
     public ValidarExcelResponse(ValidarExcelResponseCodes code) { super(code); }
 
     public ValidarExcelResponse() { super(ValidarExcelResponseCodes.ERR_0); }

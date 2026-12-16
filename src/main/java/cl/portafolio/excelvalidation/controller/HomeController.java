@@ -14,4 +14,9 @@ public class HomeController {
     public String mostrarInicio() {
         return "index";
     }
+
+    @GetMapping("/ayuda")
+    public String mostrarAyuda() {
+        return "ayuda";
+    }
 }

@@ -1,335 +1,176 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
-
-    <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0">
-
-    <meta
-            name="description"
-            content="Aplicación web para validar registros contenidos en archivos Excel.">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aplicación web para validar registros contenidos en archivos Excel.">
     <title>Validador Excel</title>
-
-    <link
-            rel="stylesheet"
-            href="/styles.css">
+    <link rel="stylesheet" href="/styles.css">
 </head>
-
 <body>
-
+    <div id="zona-arrastre-global" class="zona-arrastre-global" hidden>
+        <div class="mensaje-arrastre">
+            <span class="icono-arrastre">↓</span>
+            <strong>Suelta el archivo aquí</strong>
+            <span>Formatos permitidos: XLS y XLSX</span>
+        </div>
+    </div>
 <header class="barra-principal">
     <div class="contenedor barra-contenido">
         <nav class="navegacion" aria-label="Navegación principal">
             <a class="enlace-navegacion enlace-activo" href="/">Inicio</a>
-            <a class="enlace-navegacion" href="#" title="Tutorial próximamente">
-                Ayuda
-            </a>
+            <a class="enlace-navegacion" href="/ayuda">Ayuda</a>
         </nav>
     </div>
 </header>
 
 <main class="contenedor contenido-principal">
-
     <header class="encabezado-pagina">
-
-        <p class="ruta-pagina">
-            Archivos / Validación
-        </p>
-
+        <p class="ruta-pagina">Archivos / Validación</p>
         <h1>Nueva validación</h1>
-
         <p class="descripcion-pagina">
             Selecciona un archivo para revisar sus registros antes de
             importarlos a otro sistema.
         </p>
-
     </header>
-
-    <section
-            class="espacio-trabajo"
-            aria-label="Carga y requisitos del archivo">
-
+    <section class="espacio-trabajo" aria-label="Carga y requisitos del archivo">
         <section
                 class="panel panel-carga"
                 aria-labelledby="titulo-carga">
-
             <header class="panel-encabezado">
-
                 <div>
-
                     <h2 id="titulo-carga">
                         Cargar archivo
                     </h2>
-
                     <p>
                         El proceso utiliza la primera hoja del documento.
                     </p>
-
                 </div>
-
             </header>
-
-            <form
-                    id="form-validar-excel"
-                    enctype="multipart/form-data">
-
+            <form id="form-validar-excel" enctype="multipart/form-data">
                 <div class="campo-formulario">
-
-                    <label
-                            for="archivo"
-                            class="campo-etiqueta">
-                        Archivo Excel
-                    </label>
-
+                    <label for="archivo" class="campo-etiqueta">Archivo Excel</label>
                     <div class="control-archivo">
-
-                        <input
-                                id="archivo"
-                                name="archivo"
-                                type="file"
-                                accept=".xls,.xlsx"
-                                aria-describedby="descripcion-archivo"
-                                required>
-
+                        <input id="archivo" name="archivo" type="file" accept=".xls,.xlsx" aria-describedby="descripcion-archivo" required>
                     </div>
-
-                    <p
-                            id="descripcion-archivo"
-                            class="campo-descripcion">
-                        Se permiten archivos con extensión .xls y .xlsx.
-                    </p>
-
+                    <p id="descripcion-archivo" class="campo-descripcion">Se permiten archivos con extensión .xls y .xlsx.</p>
                 </div>
+
+                <fieldset id="configuracion-columnas" hidden>
+                    <legend>Filtro de Validación</legend>
+                    <div id="reglas-columnas"></div>
+                </fieldset>
 
                 <div class="acciones-formulario">
-
-                    <button
-                            id="boton-validar"
-                            type="submit">
-                        Validar archivo
-                    </button>
-
+                    <button id="boton-validar" type="submit">Validar archivo</button>
                 </div>
-
             </form>
-
-            <p
-                    id="mensaje"
-                    class="mensaje"
-                    role="status"
-                    aria-live="polite"
-                    hidden>
-            </p>
+            <p id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></p>
 
         </section>
-
-        <aside
-                id="requisitos-archivo"
-                class="panel panel-requisitos"
-                aria-labelledby="titulo-requisitos">
-
+        <aside id="requisitos-archivo" class="panel panel-requisitos" aria-labelledby="titulo-requisitos">
             <header class="panel-encabezado">
-
                 <div>
-
-                    <h2 id="titulo-requisitos">
-                        Formato esperado
-                    </h2>
-
-                    <p>
-                        Condiciones de la versión actual.
-                    </p>
-
+                    <h2 id="titulo-requisitos">Formato esperado</h2>
+                    <p>Condiciones de la versión actual.</p>
                 </div>
-
             </header>
-
             <dl class="lista-requisitos">
-
                 <div class="requisito">
-
                     <dt>Encabezados</dt>
-
                     <dd>
                         Deben estar ubicados en la primera fila.
                     </dd>
-
                 </div>
-
                 <div class="requisito">
-
                     <dt>Hoja procesada</dt>
-
                     <dd>
                         Se validará la primera hoja del archivo.
                     </dd>
-
                 </div>
-
                 <div class="requisito">
-
                     <dt>Columnas reconocidas</dt>
-
                     <dd>
                         RUT, Correo y Monto.
                     </dd>
-
                 </div>
-
                 <div class="requisito">
-
                     <dt>Campos vacíos</dt>
-
                     <dd>
                         Todas las columnas actuales se consideran obligatorias.
                     </dd>
-
                 </div>
-
             </dl>
-
         </aside>
-
     </section>
-
-    <section
-            id="resultado"
-            class="resultado"
-            aria-labelledby="titulo-resultado"
-            hidden>
-
+    <section id="resultado" class="resultado" aria-labelledby="titulo-resultado" hidden>
+        <button
+                id="descargar-reporte"
+                class="boton-descargar"
+                type="button"
+                hidden>
+            Descargar reporte
+        </button>
         <header class="resultado-encabezado">
-
             <div>
-
                 <p class="ruta-pagina">
                     Archivo procesado
                 </p>
-
                 <h2 id="titulo-resultado">
                     Resultado de la validación
                 </h2>
-
             </div>
-
         </header>
-
         <div class="resumen">
-
             <article class="panel resumen-item">
-
                 <p>Total de registros</p>
-
-                <strong id="total-registros">
-                    0
-                </strong>
-
+                <strong id="total-registros">0</strong>
             </article>
-
             <article class="panel resumen-item resumen-correcto">
-
                 <p>Registros válidos</p>
-
                 <strong id="total-validos">
                     0
                 </strong>
-
             </article>
-
             <article class="panel resumen-item resumen-error">
-
                 <p>Registros incorrectos</p>
-
-                <strong id="total-invalidos">
-                    0
-                </strong>
-
+                <strong id="total-invalidos">0</strong>
             </article>
-
         </div>
-
-        <section
-                class="panel panel-detalle"
-                aria-labelledby="titulo-detalle">
-
+        <section class="panel panel-detalle" aria-labelledby="titulo-detalle">
             <header class="panel-encabezado detalle-encabezado">
-
                 <div>
-
                     <h2 id="titulo-detalle">
                         Detalle de errores
                     </h2>
-
                     <p>
                         Ubicación y motivo de cada observación encontrada.
                     </p>
-
                 </div>
-
             </header>
-
-            <div
-                    class="tabla-contenedor"
-                    tabindex="0"
-                    aria-label="Detalle de errores encontrados">
-
+            <div class="tabla-contenedor" tabindex="0" aria-label="Detalle de errores encontrados">
                 <table>
-
                     <caption class="solo-lectura">
                         Errores encontrados durante la validación
                     </caption>
-
                     <thead>
-
                     <tr>
-
-                        <th
-                                class="columna-fila"
-                                scope="col">
-                            Fila
-                        </th>
-
-                        <th
-                                class="columna-nombre"
-                                scope="col">
-                            Columna
-                        </th>
-
-                        <th
-                                class="columna-valor"
-                                scope="col">
-                            Valor recibido
-                        </th>
-
-                        <th
-                                class="columna-descripcion"
-                                scope="col">
-                            Descripción
-                        </th>
-
+                        <th class="columna-fila" scope="col">Fila</th>
+                        <th class="columna-nombre" scope="col">Columna</th>
+                        <th class="columna-valor" scope="col">Valor recibido</th>
+                        <th class="columna-descripcion" scope="col">Descripción</th>
                     </tr>
-
                     </thead>
-
                     <tbody id="tabla-errores">
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
-
     </section>
-
 </main>
 
 <footer class="pie-pagina">
-    <p>Diseñado y desarrollado por Benjamín Toro</p>
+    <p>Diseñado y desarrollado por Benjamin Arismendi</p>
 </footer>
 
 <script src="/js/validar-excel.js"></script>

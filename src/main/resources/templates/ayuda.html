@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ayuda para utilizar el validador de archivos Excel.">
+    <title>Ayuda | Validador Excel</title>
+    <link rel="stylesheet" href="/styles.css?v=3">
+</head>
+<body>
+<header class="barra-principal">
+    <div class="contenedor barra-contenido">
+        <nav class="navegacion" aria-label="Navegación principal">
+            <a class="enlace-navegacion" href="/">Inicio</a>
+            <a class="enlace-navegacion enlace-activo" href="/ayuda">Ayuda</a>
+        </nav>
+    </div>
+</header>
+
+<main class="contenedor contenido-principal ayuda-principal">
+
+    <header class="encabezado-pagina">
+
+        <p class="ruta-pagina">
+            Ayuda / Guía de uso
+        </p>
+
+        <h1>Cómo validar un archivo</h1>
+
+        <p class="descripcion-pagina">
+            Revisa los requisitos y sigue estos pasos para procesar
+            correctamente tu archivo Excel.
+        </p>
+
+    </header>
+
+    <section class="panel ayuda-seccion" aria-labelledby="titulo-pasos">
+        <header class="panel-encabezado">
+            <div>
+                <h2 id="titulo-pasos">
+                    Proceso de validación
+                </h2>
+                <p>
+                    El archivo se procesa en cuatro pasos.
+                </p>
+            </div>
+        </header>
+        <ol class="lista-pasos">
+            <li>
+                <strong>Prepara el archivo</strong>
+                <p>
+                    Ubica los encabezados en la primera fila y los
+                    registros en las filas siguientes.
+                </p>
+            </li>
+            <li>
+                <strong>Selecciona el documento</strong>
+                <p>
+                    Utiliza el botón para buscar el archivo o arrástralo
+                    sobre cualquier parte de la página.
+                </p>
+            </li>
+            <li>
+                <strong>Ejecuta la validación</strong>
+                <p>
+                    Presiona “Validar archivo” y espera mientras se
+                    revisan los registros.
+                </p>
+            </li>
+            <li>
+                <strong>Revisa el resultado</strong>
+                <p>
+                    Consulta los registros válidos, los incorrectos y
+                    el detalle de cada observación.
+                </p>
+            </li>
+        </ol>
+    </section>
+    <div class="ayuda-columnas">
+        <section class="panel ayuda-seccion" aria-labelledby="titulo-requisitos">
+            <header class="panel-encabezado">
+                <div>
+                    <h2 id="titulo-requisitos">
+                        Requisitos del archivo
+                    </h2>
+                </div>
+            </header>
+            <dl class="lista-requisitos">
+                <div class="requisito">
+                    <dt>Formato</dt>
+                    <dd>Archivos con extensión XLS o XLSX.</dd>
+                </div>
+                <div class="requisito">
+                    <dt>Tamaño</dt>
+                    <dd>El archivo no puede superar los 10 MB.</dd>
+                </div>
+                <div class="requisito">
+                    <dt>Hoja procesada</dt>
+                    <dd>Se revisa la primera hoja del documento.</dd>
+                </div>
+                <div class="requisito">
+                    <dt>Encabezados</dt>
+                    <dd>Deben estar ubicados en la primera fila.</dd>
+                </div>
+
+                <div class="requisito">
+                    <dt>Campos vacíos</dt>
+                    <dd>
+                        Todas las columnas presentes se consideran
+                        obligatorias.
+                    </dd>
+                </div>
+
+            </dl>
+
+        </section>
+
+        <section class="panel ayuda-seccion" aria-labelledby="titulo-validaciones">
+            <header class="panel-encabezado">
+                <div>
+                    <h2 id="titulo-validaciones">
+                        Validaciones disponibles
+                    </h2>
+                </div>
+            </header>
+            <dl class="lista-requisitos">
+                <div class="requisito">
+                    <dt>RUT</dt>
+                    <dd>
+                        Revisa el formato, el dígito verificador y los
+                        registros duplicados.
+                    </dd>
+                </div>
+                <div class="requisito">
+                    <dt>Correo</dt>
+                    <dd>
+                        Comprueba que la dirección tenga un formato válido.
+                    </dd>
+                </div>
+
+                <div class="requisito">
+                    <dt>Monto</dt>
+                    <dd>
+                        Acepta valores numéricos iguales o superiores a cero.
+                    </dd>
+                </div>
+
+                <div class="requisito">
+                    <dt>Fecha</dt>
+                    <dd>
+                        Comprueba las fechas reales de Excel y los formatos
+                        permitidos.
+                    </dd>
+                </div>
+
+            </dl>
+
+        </section>
+
+    </div>
+
+    <section class="panel ayuda-seccion" aria-labelledby="titulo-reporte">
+        <header class="panel-encabezado">
+            <div>
+                <h2 id="titulo-reporte">
+                    Reporte de errores
+                </h2>
+                <p>
+                    Si se encuentran observaciones, puedes descargar
+                    un archivo CSV con el detalle.
+                </p>
+            </div>
+        </header>
+        <p class="ayuda-texto">
+            El reporte indica la fila, la columna, el valor recibido y
+            la descripción del error. Puedes abrirlo directamente con
+            Microsoft Excel.
+        </p>
+        <a class="enlace-volver" href="/">
+            Volver al validador
+        </a>
+    </section>
+</main>
+
+<footer class="pie-pagina">
+    <p>Diseñado y desarrollado por Benjamín Arismendi</p>
+</footer>
+
+</body>
+</html>

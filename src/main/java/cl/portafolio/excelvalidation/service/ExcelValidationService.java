@@ -1,6 +1,7 @@
 package cl.portafolio.excelvalidation.service;
 
 import cl.portafolio.excelvalidation.model.ErrorValidacion;
+import cl.portafolio.excelvalidation.model.ReglaColumna;
 import cl.portafolio.excelvalidation.model.response.ValidarExcelResponse;
 import cl.portafolio.excelvalidation.model.response.codes.ValidarExcelResponseCodes;
 import cl.portafolio.excelvalidation.validation.CorreoValidator;
@@ -13,6 +14,11 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import cl.portafolio.excelvalidation.validation.FechaValidator;
+import org.apache.poi.ss.usermodel.Cell;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 
 import java.io.IOException;
 /**
@@ -24,6 +30,7 @@ import java.io.IOException;
 @Service
 public class ExcelValidationService {
 
+
     /**
      * Abre el archivo y ejecuta la validación sobre su primera hoja.
      *
@@ -31,35 +38,80 @@ public class ExcelValidationService {
      * @return resultado con estadísticas y errores encontrados
      * @throws IOException cuando el archivo no puede ser leído
      */
-
     public ValidarExcelResponse validarContenido(MultipartFile archivo) throws IOException {
+        return validarContenido(archivo, false);
+    }
+    public ValidarExcelResponse validarContenido(MultipartFile archivo, boolean vistaPrevia) throws IOException {
+        return validarContenido(archivo, vistaPrevia, null);
+    }
+    public ValidarExcelResponse validarContenido(MultipartFile archivo, boolean vistaPrevia, String reglasRecibidas) throws IOException {
         ValidarExcelResponse response = new ValidarExcelResponse();
+
         try (Workbook workbook = WorkbookFactory.create(archivo.getInputStream())) {
             if (workbook.getNumberOfSheets() == 0) {
                 response.asignarCodigo(ValidarExcelResponseCodes.SE);
                 return response;
             }
-
             Sheet hoja = workbook.getSheetAt(0);
             Row encabezados = hoja.getRow(0);
-
             if (encabezados == null || encabezados.getLastCellNum() <= 0) {
                 response.asignarCodigo(ValidarExcelResponseCodes.SE);
                 return response;
             }
-            procesarRegistros(hoja, encabezados, response);
+            if (vistaPrevia) {
+                DataFormatter formatter = new DataFormatter();
+                for (int columna = 0; columna < encabezados.getLastCellNum(); columna++) {
+                    String nombre = formatter.formatCellValue(encabezados.getCell(columna)).trim();
+                    if (nombre.isEmpty()) {
+                        nombre = "Columna " + (columna + 1);
+                    }
+                    response.getColumnas().add(nombre);
+                }
+            } else {
+
+                Set<Integer> columnasObligatorias =
+                        obtenerColumnasObligatorias(reglasRecibidas);
+
+                procesarRegistros(
+                        hoja,
+                        encabezados,
+                        response,
+                        columnasObligatorias
+                );
+            }
             response.asignarCodigo(ValidarExcelResponseCodes.OK);
+
         }
         return response;
     }
 
+    private Set<Integer> obtenerColumnasObligatorias(
+            String columnasRecibidas) {
+
+        Set<Integer> columnasObligatorias = new HashSet<Integer>();
+
+        if (columnasRecibidas == null ||
+                columnasRecibidas.trim().isEmpty()) {
+
+            return columnasObligatorias;
+        }
+
+        String[] valores = columnasRecibidas.split(",");
+
+        for (String valor : valores) {
+            columnasObligatorias.add(Integer.parseInt(valor));
+        }
+
+        return columnasObligatorias;
+    }
     /**
      * Recorre las filas con información y actualiza las estadísticas.
      */
-    private void procesarRegistros(Sheet hoja, Row encabezados, ValidarExcelResponse response) {
+    private void procesarRegistros(Sheet hoja, Row encabezados, ValidarExcelResponse response, Set<Integer> columnasObligatorias) {
         DataFormatter formatter = new DataFormatter();
         int totalRegistros = 0;
         int totalInvalidos = 0;
+        Set<String> rutsEncontrados = new HashSet<String>();
         for (int numeroFila = 1;
              numeroFila <= hoja.getLastRowNum();
              numeroFila++) {
@@ -69,9 +121,7 @@ public class ExcelValidationService {
             }
             totalRegistros++;
 
-            boolean registroInvalido = validarCamposObligatorios(fila, encabezados, formatter, response
-            );
-
+            boolean registroInvalido = validarCamposObligatorios(fila, encabezados, formatter, response, rutsEncontrados,columnasObligatorias);
             if (registroInvalido) {
                 totalInvalidos++;
             }
@@ -86,45 +136,72 @@ public class ExcelValidationService {
      *
      * @return true cuando el registro contiene al menos un error
      */
-    private boolean validarCamposObligatorios(Row fila, Row encabezados, DataFormatter formatter, ValidarExcelResponse response) {
+    private boolean validarCamposObligatorios(Row fila, Row encabezados, DataFormatter formatter, ValidarExcelResponse response, Set<String> rutsEncontrados, Set<Integer> columnasObligatorias) {
         boolean registroInvalido = false;
         for (int numeroColumna = 0;
              numeroColumna < encabezados.getLastCellNum();
              numeroColumna++) {
+            if (!columnasObligatorias.contains(numeroColumna)) {
+                continue;
+            }
             String nombreColumna = formatter.formatCellValue(encabezados.getCell(numeroColumna)).trim();
-            String valor = formatter.formatCellValue(fila.getCell(numeroColumna)).trim();
-
-            if (valor.isEmpty()) {
+            ReglaColumna regla = detectarRegla(nombreColumna);
+            if (regla == ReglaColumna.OMITIR) {
+                continue;
+            }
+            Cell celda = fila.getCell(numeroColumna);
+            String valor = formatter.formatCellValue(celda);
+            String descripcion = null;
+            if (valor.trim().isEmpty()) {
+                if (valor.trim().isEmpty()) {
+                    descripcion = "El campo es obligatorio";
+                } else {
+                    continue;
+                }
+            } else if (regla == ReglaColumna.RUT && !RutValidator.esValido(valor)) {
+                descripcion = "El RUT ingresado no es válido";
+            } else if (regla == ReglaColumna.CORREO && !CorreoValidator.esValido(valor)) {
+                descripcion = "El correo ingresado no tiene un formato válido";
+            } else if (regla == ReglaColumna.MONTO && !MontoValidator.esValido(valor)) {
+                descripcion = "El monto debe ser numérico y no puede ser negativo";
+            } else if (regla == ReglaColumna.FECHA && !FechaValidator.esValida(celda, valor)) {
+                descripcion = "La fecha ingresada no tiene un formato válido";
+            } else if (regla == ReglaColumna.RUT && !rutsEncontrados.add(normalizarRut(valor))) {
+                descripcion = "El RUT está repetido dentro del archivo";
+            }
+            if (descripcion != null) {
                 if (nombreColumna.isEmpty()) {
                     nombreColumna = "Columna " + (numeroColumna + 1);
                 }
-                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El campo es obligatorio");
-                response.getErrores().add(error);
-                registroInvalido = true;
-
-            } else if ("RUT".equalsIgnoreCase(nombreColumna)
-                    && !RutValidator.esValido(valor)) {
-
-                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El RUT ingresado no es válido");
-                response.getErrores().add(error);
-                registroInvalido = true;
-
-            } else if ("CORREO".equalsIgnoreCase(nombreColumna)
-                    && !CorreoValidator.esValido(valor)) {
-
-                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El correo ingresado no tiene un formato válido");
-                response.getErrores().add(error);
-                registroInvalido = true;
-
-            } else if ("MONTO".equalsIgnoreCase(nombreColumna)
-                    && !MontoValidator.esValido(valor)) {
-                ErrorValidacion error = new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, "El monto debe ser numérico y no puede ser negativo");
-                response.getErrores().add(error);
+                response.getErrores().add(new ErrorValidacion(fila.getRowNum() + 1, nombreColumna, valor, descripcion));
                 registroInvalido = true;
             }
         }
         return registroInvalido;
     }
+    private ReglaColumna detectarRegla(String nombreColumna) {
+        String nombre = nombreColumna.trim().toUpperCase(Locale.ROOT);
+
+        if (nombre.equals("RUT") || nombre.startsWith("RUT ")) {
+            return ReglaColumna.RUT;
+        }
+        if (nombre.equals("CORREO") || nombre.equals("EMAIL")) {
+            return ReglaColumna.CORREO;
+        }
+        if (nombre.equals("MONTO")) {
+            return ReglaColumna.MONTO;
+        }
+        if (nombre.contains("FECHA")) {
+            return ReglaColumna.FECHA;
+        }
+        return ReglaColumna.OBLIGATORIO;
+    }
+
+    /**
+     * Elimina los caracteres de formato para comparar RUT equivalentes.
+     */
+    private String normalizarRut(String rut) {
+        return rut.replace(".", "").replace("-", "").replace(" ", "").toUpperCase(); }
     /**
      * Determina si una fila completa debe ignorarse.
      *
