@@ -5,6 +5,12 @@
 Aplicación web desarrollada en Java y Spring Boot para validar archivos Excel de forma dinámica.
 Permite cargar archivos .xls y .xlsx, detectar sus encabezados, seleccionar qué columnas se desean validar y mostrar los errores encontrados.
 
+## Archivos de ejemplo
+La carpeta examples contiene archivos Excel preparados para probar distintos escenarios de validación.
+
+## Capturas
+La carpeta docs contiene imágenes del funcionamiento de la aplicación.
+
 ## Funcionalidades
 ---------------------
 Carga de archivos Excel .xls y .xlsx
@@ -93,21 +99,8 @@ Valor recibido: 50.016.008-0
 Descripción: El RUT ingresado no es válido
 
 ## Reporte de errores
-
 Cuando existen errores se puede descargar un archivo llamado reporte-errores.csv.
 El reporte contiene la fila, columna, valor recibido y descripción del error.
-
-## Ejecución
-
-Requisitos:
-JDK 8 o superior
-Maven
-
-## Compilar:
-mvn clean compile
-
-## Ejecutar:
-mvn spring-boot:run
 
 ## Abrir en el navegador:
 http://localhost:8080
