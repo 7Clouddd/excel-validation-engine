@@ -24,6 +24,9 @@ Muestra detalle de errores por fila y columna
 Permite descargar los errores en un archivo CSV
 Incluye una página de ayuda para el usuario
 
+## Archivos de ejemplo
+El repositorio incluye archivos Excel de prueba en la carpeta examples.
+
 ## Tecnologías utilizadas
 ----------------------------
 Java 8
