@@ -4,19 +4,6 @@
 
 Aplicación web desarrollada en Java y Spring Boot para validar archivos Excel de forma dinámica.
 Permite cargar archivos .xls y .xlsx, detectar sus encabezados, seleccionar qué columnas se desean validar y mostrar los errores encontrados.
-## Capturas
-
-### Inicio
-![Inicio](docs/inicio-index.png)
-
-### Archivo cargado
-![Archivo cargado](docs/archivo-cargado.png)
-
-### Archivo filtrado
-![Archivo filtrado](docs/archivo-filtrado.png)
-
-### Apartado de ayuda
-![Apartado de ayuda](docs/apartado-ayuda.png)
 
 ## Funcionalidades
 ---------------------
