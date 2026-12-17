@@ -1,5 +1,5 @@
-----------------------------------------------------------------------------------------------------------------------
-------------------------------------------------------EXCEL VALIDATOR-------------------------------------------------
+
+-----------------------------------EXCEL VALIDATOR---------------------------------
 ----------------------------------------------------------------------------------------------------------------------
 
 Aplicación web desarrollada en Java y Spring Boot para validar archivos Excel de forma dinámica.
@@ -99,10 +99,6 @@ El reporte contiene la fila, columna, valor recibido y descripción del error.
 Requisitos:
 JDK 8 o superior
 Maven
-Clonar el repositorio:
-git clone https://github.com/7Clouddd/excel-validation-engine.git
-Entrar al proyecto:
-cd excel-validation-engine
 
 ## Compilar:
 mvn clean compile
